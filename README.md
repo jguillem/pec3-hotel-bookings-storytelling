@@ -1,6 +1,7 @@
 # PEC 3 — Data Storytelling: La Paradoja de las Cancelaciones Hoteleras
 
 **Asignatura:** M2.859 — Visualización de datos (Universitat Oberta de Catalunya, UOC)  
+**Autor:** Jordi Guillem Fragoso  
 **Repositorio:** https://github.com/jguillem/pec3-hotel-bookings-storytelling  
 **Visualización interactiva (GitHub Pages):** https://jguillem.github.io/pec3-hotel-bookings-storytelling/
 
@@ -20,7 +21,7 @@ El aparente «problema del cliente portugués» (58,1% de cancelaciones en `PRT`
 ```text
 .
 ├── index.html                                   # Visualización web interactiva (storytelling en 6 actos + simulador)
-├── PEC3_Memoria_Storytelling_Hotel_Bookings.pdf # Memoria completa de entrega (incluye URL, tabla de insights y declaración de IA)
+├── Jordi_Guillem_Fragoso_PEC3_Memoria_Storytelling_Hotel_Bookings.pdf # Memoria completa de entrega (incluye URL, tabla de insights y declaración de IA)
 ├── README.md                                    # Documentación del repositorio
 └── codigo/
     ├── analisis_hotel_bookings.py               # Script Python reproducible (replica hotel_bookings.R + análisis forense)
