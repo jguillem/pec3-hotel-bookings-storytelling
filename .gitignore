@@ -1,0 +1,13 @@
+# Guion interno de grabación (no se publica en el repositorio)
+Guion_Video_PEC3_Imprimible.docx
+guion_video_pec3.md
+
+# Dataset original (disponible en el aula UOC / Data in Brief)
+hotel_bookings.csv
+
+# Archivos temporales de Python / sistema
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db

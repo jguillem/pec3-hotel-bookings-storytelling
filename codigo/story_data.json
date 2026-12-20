@@ -1,0 +1,760 @@
+{
+  "kpis": {
+    "n_raw": 119390,
+    "n_clean": 117395,
+    "n_removed": 1995,
+    "n_clean_dups": 31813,
+    "overall_cancel_rate": 37.5,
+    "total_rev_potential_m": 42.71,
+    "total_rev_canceled_m": 16.72,
+    "nr_count": 14586,
+    "nr_cancel_rate": 99.4,
+    "nr_prt_pct": 97.2,
+    "nr_dup_pct": 92.9,
+    "nd_count": 102647,
+    "nd_rev_lost_m": 13.1,
+    "ota_nd_rev_lost_m": 10.2,
+    "ota_nd_share_pct": 77.9,
+    "ota_cancel_rate": 36.9,
+    "direct_cancel_rate": 15.3,
+    "ota_adr": 118.0,
+    "direct_adr": 117.75
+  },
+  "mirage_stages": {
+    "labels": [
+      "Dataset limpio completo",
+      "Sin 'Non Refund'",
+      "Sin 'Non Refund' ni duplicados"
+    ],
+    "prt": [
+      58.1,
+      40.1,
+      34.6
+    ],
+    "intl": [
+      23.8,
+      23.4,
+      24.0
+    ]
+  },
+  "top_countries": [
+    {
+      "code": "PRT",
+      "name": "Portugal",
+      "n_all": 47024,
+      "cancel_all": 58.1,
+      "n_nd": 32801,
+      "cancel_nd": 40.1,
+      "non_refund_pct": 30.1
+    },
+    {
+      "code": "GBR",
+      "name": "Reino Unido",
+      "n_all": 12051,
+      "cancel_all": 20.3,
+      "n_nd": 11839,
+      "cancel_nd": 19.6,
+      "non_refund_pct": 1.1
+    },
+    {
+      "code": "FRA",
+      "name": "Francia",
+      "n_all": 10359,
+      "cancel_all": 18.7,
+      "n_nd": 10347,
+      "cancel_nd": 18.6,
+      "non_refund_pct": 0.1
+    },
+    {
+      "code": "ESP",
+      "name": "España",
+      "n_all": 8488,
+      "cancel_all": 25.6,
+      "n_nd": 8351,
+      "cancel_nd": 24.4,
+      "non_refund_pct": 1.5
+    },
+    {
+      "code": "DEU",
+      "name": "Alemania",
+      "n_all": 7246,
+      "cancel_all": 16.8,
+      "n_nd": 7200,
+      "cancel_nd": 16.9,
+      "non_refund_pct": 0.6
+    },
+    {
+      "code": "ITA",
+      "name": "Italia",
+      "n_all": 3749,
+      "cancel_all": 35.5,
+      "n_nd": 3748,
+      "cancel_nd": 35.5,
+      "non_refund_pct": 0.0
+    },
+    {
+      "code": "IRL",
+      "name": "Irlanda",
+      "n_all": 3369,
+      "cancel_all": 24.7,
+      "n_nd": 3363,
+      "cancel_nd": 24.7,
+      "non_refund_pct": 0.0
+    },
+    {
+      "code": "BEL",
+      "name": "Bélgica",
+      "n_all": 2334,
+      "cancel_all": 20.2,
+      "n_nd": 2313,
+      "cancel_nd": 19.8,
+      "non_refund_pct": 0.6
+    },
+    {
+      "code": "CHN",
+      "name": "CHN",
+      "n_all": 2272,
+      "cancel_all": 31.5,
+      "n_nd": 2257,
+      "cancel_nd": 31.1,
+      "non_refund_pct": 0.6
+    },
+    {
+      "code": "BRA",
+      "name": "Brasil",
+      "n_all": 2210,
+      "cancel_all": 37.5,
+      "n_nd": 2208,
+      "cancel_nd": 37.5,
+      "non_refund_pct": 0.0
+    }
+  ],
+  "hotel_segments": {
+    "Todos": [
+      {
+        "segment": "Online TA",
+        "n": 56014,
+        "cancel_rate": 36.9,
+        "adr": 118.0,
+        "rev_lost": 10200797.0,
+        "rev_total": 23906491.0
+      },
+      {
+        "segment": "Offline TA/TO",
+        "n": 18874,
+        "cancel_rate": 17.3,
+        "adr": 85.55,
+        "rev_lost": 1120334.0,
+        "rev_total": 6778237.0
+      },
+      {
+        "segment": "Direct",
+        "n": 12336,
+        "cancel_rate": 15.3,
+        "adr": 117.75,
+        "rev_lost": 988626.0,
+        "rev_total": 5085916.0
+      },
+      {
+        "segment": "Groups",
+        "n": 10255,
+        "cancel_rate": 28.8,
+        "adr": 77.15,
+        "rev_lost": 642856.0,
+        "rev_total": 2475709.0
+      },
+      {
+        "segment": "Corporate",
+        "n": 4872,
+        "cancel_rate": 13.8,
+        "adr": 69.18,
+        "rev_lost": 131529.0,
+        "rev_total": 702532.0
+      }
+    ],
+    "City Hotel": [
+      {
+        "segment": "Online TA",
+        "n": 38515,
+        "cancel_rate": 37.5,
+        "adr": 119.49,
+        "rev_lost": 6206774.0,
+        "rev_total": 14960855.0
+      },
+      {
+        "segment": "Offline TA/TO",
+        "n": 11652,
+        "cancel_rate": 19.7,
+        "adr": 91.5,
+        "rev_lost": 591779.0,
+        "rev_total": 3144837.0
+      },
+      {
+        "segment": "Direct",
+        "n": 5959,
+        "cancel_rate": 17.3,
+        "adr": 121.78,
+        "rev_lost": 461037.0,
+        "rev_total": 2117057.0
+      },
+      {
+        "segment": "Groups",
+        "n": 6169,
+        "cancel_rate": 31.7,
+        "adr": 83.03,
+        "rev_lost": 376146.0,
+        "rev_total": 1356158.0
+      },
+      {
+        "segment": "Corporate",
+        "n": 2640,
+        "cancel_rate": 13.0,
+        "adr": 83.23,
+        "rev_lost": 55609.0,
+        "rev_total": 416908.0
+      }
+    ],
+    "Resort Hotel": [
+      {
+        "segment": "Online TA",
+        "n": 17499,
+        "cancel_rate": 35.5,
+        "adr": 114.72,
+        "rev_lost": 3994023.0,
+        "rev_total": 8945636.0
+      },
+      {
+        "segment": "Offline TA/TO",
+        "n": 7222,
+        "cancel_rate": 13.5,
+        "adr": 75.94,
+        "rev_lost": 528555.0,
+        "rev_total": 3633400.0
+      },
+      {
+        "segment": "Direct",
+        "n": 6377,
+        "cancel_rate": 13.4,
+        "adr": 113.98,
+        "rev_lost": 527589.0,
+        "rev_total": 2968859.0
+      },
+      {
+        "segment": "Groups",
+        "n": 4086,
+        "cancel_rate": 24.4,
+        "adr": 68.26,
+        "rev_lost": 266710.0,
+        "rev_total": 1119551.0
+      },
+      {
+        "segment": "Corporate",
+        "n": 2232,
+        "cancel_rate": 14.8,
+        "adr": 52.56,
+        "rev_lost": 75920.0,
+        "rev_total": 285625.0
+      }
+    ]
+  },
+  "ota_heatmaps": {
+    "Todos": {
+      "lead_labels": [
+        "0–7 días",
+        "8–30 días",
+        "31–90 días",
+        "91–180 días",
+        ">180 días"
+      ],
+      "req_labels": [
+        "0 peticiones",
+        "1 petición",
+        "2+ peticiones"
+      ],
+      "rates": [
+        [
+          14.5,
+          6.2,
+          5.8
+        ],
+        [
+          51.4,
+          24.3,
+          18.7
+        ],
+        [
+          61.0,
+          29.3,
+          24.3
+        ],
+        [
+          64.7,
+          33.6,
+          27.8
+        ],
+        [
+          74.9,
+          46.3,
+          37.1
+        ]
+      ],
+      "counts": [
+        [
+          3139,
+          3503,
+          1475
+        ],
+        [
+          3633,
+          4825,
+          2388
+        ],
+        [
+          5978,
+          6828,
+          3579
+        ],
+        [
+          5219,
+          5012,
+          2966
+        ],
+        [
+          2558,
+          2806,
+          2105
+        ]
+      ],
+      "rev_lost": [
+        [
+          150920.0,
+          72722.0,
+          26866.0
+        ],
+        [
+          827652.0,
+          489065.0,
+          178739.0
+        ],
+        [
+          1664469.0,
+          921637.0,
+          379612.0
+        ],
+        [
+          1868267.0,
+          888300.0,
+          415944.0
+        ],
+        [
+          1100165.0,
+          732202.0,
+          484237.0
+        ]
+      ]
+    },
+    "City Hotel": {
+      "lead_labels": [
+        "0–7 días",
+        "8–30 días",
+        "31–90 días",
+        "91–180 días",
+        ">180 días"
+      ],
+      "req_labels": [
+        "0 peticiones",
+        "1 petición",
+        "2+ peticiones"
+      ],
+      "rates": [
+        [
+          17.6,
+          7.7,
+          6.6
+        ],
+        [
+          54.5,
+          26.0,
+          19.0
+        ],
+        [
+          62.2,
+          28.8,
+          21.4
+        ],
+        [
+          62.9,
+          30.6,
+          25.5
+        ],
+        [
+          73.8,
+          42.4,
+          34.1
+        ]
+      ],
+      "counts": [
+        [
+          2001,
+          1939,
+          911
+        ],
+        [
+          2691,
+          3290,
+          1663
+        ],
+        [
+          4388,
+          4890,
+          2465
+        ],
+        [
+          3938,
+          3465,
+          2004
+        ],
+        [
+          1796,
+          1800,
+          1274
+        ]
+      ],
+      "rev_lost": [
+        [
+          131743.0,
+          56834.0,
+          20066.0
+        ],
+        [
+          637726.0,
+          343527.0,
+          124507.0
+        ],
+        [
+          1106588.0,
+          605515.0,
+          213746.0
+        ],
+        [
+          1160115.0,
+          467224.0,
+          218704.0
+        ],
+        [
+          570826.0,
+          342589.0,
+          207063.0
+        ]
+      ]
+    },
+    "Resort Hotel": {
+      "lead_labels": [
+        "0–7 días",
+        "8–30 días",
+        "31–90 días",
+        "91–180 días",
+        ">180 días"
+      ],
+      "req_labels": [
+        "0 peticiones",
+        "1 petición",
+        "2+ peticiones"
+      ],
+      "rates": [
+        [
+          9.0,
+          4.3,
+          4.6
+        ],
+        [
+          42.7,
+          20.7,
+          18.1
+        ],
+        [
+          57.6,
+          30.6,
+          30.8
+        ],
+        [
+          70.4,
+          40.1,
+          32.5
+        ],
+        [
+          77.4,
+          53.3,
+          41.8
+        ]
+      ],
+      "counts": [
+        [
+          1138,
+          1564,
+          564
+        ],
+        [
+          942,
+          1535,
+          725
+        ],
+        [
+          1590,
+          1938,
+          1114
+        ],
+        [
+          1281,
+          1547,
+          962
+        ],
+        [
+          762,
+          1006,
+          831
+        ]
+      ],
+      "rev_lost": [
+        [
+          19178.0,
+          15888.0,
+          6800.0
+        ],
+        [
+          189926.0,
+          145539.0,
+          54231.0
+        ],
+        [
+          557880.0,
+          316121.0,
+          165866.0
+        ],
+        [
+          708153.0,
+          421075.0,
+          197239.0
+        ],
+        [
+          529339.0,
+          389612.0,
+          277174.0
+        ]
+      ]
+    }
+  },
+  "monthly": {
+    "months": [
+      "Ene",
+      "Feb",
+      "Mar",
+      "Abr",
+      "May",
+      "Jun",
+      "Jul",
+      "Ago",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dic"
+    ],
+    "city_rev_lost": [
+      0.345,
+      0.408,
+      0.527,
+      0.831,
+      0.866,
+      0.732,
+      1.007,
+      1.187,
+      0.523,
+      0.549,
+      0.307,
+      0.426
+    ],
+    "resort_rev_lost": [
+      0.067,
+      0.118,
+      0.197,
+      0.309,
+      0.354,
+      0.572,
+      1.319,
+      1.702,
+      0.326,
+      0.206,
+      0.079,
+      0.144
+    ],
+    "city_adr": [
+      85.8,
+      88.6,
+      94.6,
+      116.3,
+      126.1,
+      122.7,
+      115.3,
+      121.2,
+      114.8,
+      106.1,
+      90.5,
+      94.1
+    ],
+    "resort_adr": [
+      50.7,
+      55.9,
+      58.3,
+      79.9,
+      80.9,
+      112.7,
+      157.5,
+      188.6,
+      98.6,
+      64.3,
+      49.8,
+      71.6
+    ],
+    "city_cancel": [
+      28.9,
+      29.8,
+      27.2,
+      33.9,
+      31.8,
+      29.7,
+      36.1,
+      33.9,
+      26.0,
+      28.4,
+      26.5,
+      32.9
+    ],
+    "resort_cancel": [
+      13.9,
+      20.5,
+      19.1,
+      24.4,
+      27.1,
+      31.1,
+      31.3,
+      33.5,
+      24.4,
+      21.8,
+      17.5,
+      21.5
+    ]
+  },
+  "simulator": {
+    "Todos": {
+      "30": {
+        "bookings_target": 13896,
+        "bookings_canceled": 9016,
+        "cancel_rate": 64.9,
+        "nights_lost": 36664,
+        "rev_lost": 4662690.0
+      },
+      "60": {
+        "bookings_target": 10441,
+        "bookings_canceled": 6934,
+        "cancel_rate": 66.4,
+        "nights_lost": 29399,
+        "rev_lost": 3749304.0
+      },
+      "90": {
+        "bookings_target": 7855,
+        "bookings_canceled": 5328,
+        "cancel_rate": 67.8,
+        "nights_lost": 23501,
+        "rev_lost": 2988116.0
+      },
+      "120": {
+        "bookings_target": 5799,
+        "bookings_canceled": 4057,
+        "cancel_rate": 70.0,
+        "nights_lost": 18374,
+        "rev_lost": 2304998.0
+      },
+      "180": {
+        "bookings_target": 2608,
+        "bookings_canceled": 1953,
+        "cancel_rate": 74.9,
+        "nights_lost": 9358,
+        "rev_lost": 1115671.0
+      }
+    },
+    "City Hotel": {
+      "30": {
+        "bookings_target": 10226,
+        "bookings_canceled": 6590,
+        "cancel_rate": 64.4,
+        "nights_lost": 23733,
+        "rev_lost": 2863010.0
+      },
+      "60": {
+        "bookings_target": 7699,
+        "bookings_canceled": 5026,
+        "cancel_rate": 65.3,
+        "nights_lost": 18596,
+        "rev_lost": 2240424.0
+      },
+      "90": {
+        "bookings_target": 5797,
+        "bookings_canceled": 3829,
+        "cancel_rate": 66.1,
+        "nights_lost": 14579,
+        "rev_lost": 1745172.0
+      },
+      "120": {
+        "bookings_target": 4243,
+        "bookings_canceled": 2892,
+        "cancel_rate": 68.2,
+        "nights_lost": 11188,
+        "rev_lost": 1315445.0
+      },
+      "180": {
+        "bookings_target": 1838,
+        "bookings_canceled": 1356,
+        "cancel_rate": 73.8,
+        "nights_lost": 5314,
+        "rev_lost": 581197.0
+      }
+    },
+    "Resort Hotel": {
+      "30": {
+        "bookings_target": 3670,
+        "bookings_canceled": 2426,
+        "cancel_rate": 66.1,
+        "nights_lost": 12931,
+        "rev_lost": 1799680.0
+      },
+      "60": {
+        "bookings_target": 2742,
+        "bookings_canceled": 1908,
+        "cancel_rate": 69.6,
+        "nights_lost": 10803,
+        "rev_lost": 1508880.0
+      },
+      "90": {
+        "bookings_target": 2058,
+        "bookings_canceled": 1499,
+        "cancel_rate": 72.8,
+        "nights_lost": 8922,
+        "rev_lost": 1242944.0
+      },
+      "120": {
+        "bookings_target": 1556,
+        "bookings_canceled": 1165,
+        "cancel_rate": 74.9,
+        "nights_lost": 7186,
+        "rev_lost": 989553.0
+      },
+      "180": {
+        "bookings_target": 770,
+        "bookings_canceled": 597,
+        "cancel_rate": 77.5,
+        "nights_lost": 4044,
+        "rev_lost": 534475.0
+      }
+    }
+  }
+}

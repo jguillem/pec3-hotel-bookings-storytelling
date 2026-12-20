@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Paradoja de las Cancelaciones Hoteleras — Data Storytelling (PEC 3 · UOC)</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink-soft: #334155;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --coral: #dc2626;
+      --coral-soft: #fef2f2;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --navy: #1d4ed8;
+      --navy-soft: #eff6ff;
+      --teal: #0f766e;
+      --teal-soft: #f0fdfa;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky navigation & progress bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 0.92rem;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--coral);
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 0.35rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      transition: all 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      color: var(--ink);
+      background: #e2e8f0;
+    }
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--navy), var(--coral));
+      transition: width 0.1s ease-out;
+    }
+
+    /* Hero */
+    .hero {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 2.5rem;
+    }
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--coral);
+      background: var(--coral-soft);
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 1.1rem;
+    }
+    .hero h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 920px;
+      margin-bottom: 1.1rem;
+    }
+    .hero .lead {
+      font-size: 1.15rem;
+      color: var(--ink-soft);
+      max-width: 780px;
+      margin-bottom: 2rem;
+    }
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      font-size: 0.86rem;
+      color: var(--muted);
+      padding-bottom: 1.8rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .meta-strip strong { color: var(--ink); }
+
+    /* KPI row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.35rem;
+      box-shadow: var(--shadow);
+    }
+    .kpi-card.accent-coral { border-top: 4px solid var(--coral); }
+    .kpi-card.accent-amber { border-top: 4px solid var(--amber); }
+    .kpi-card.accent-navy { border-top: 4px solid var(--navy); }
+    .kpi-card.accent-teal { border-top: 4px solid var(--teal); }
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: var(--ink);
+      margin-bottom: 0.35rem;
+    }
+    .kpi-sub {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+    }
+
+    /* Main narrative sections */
+    main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.5rem 4rem;
+    }
+    section.chapter {
+      margin-top: 3.5rem;
+      scroll-margin-top: 76px;
+    }
+    .chapter-header {
+      margin-bottom: 1.4rem;
+    }
+    .act-badge {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--navy);
+      background: var(--navy-soft);
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+    .chapter h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.55rem, 2.7vw, 2.1rem);
+      line-height: 1.22;
+      color: var(--ink);
+      margin-bottom: 0.65rem;
+    }
+    .chapter-intro {
+      font-size: 1.03rem;
+      color: var(--ink-soft);
+      max-width: 820px;
+    }
+
+    /* Card & layout */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-top: 1.25rem;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+    .asymmetric-col {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 880px) {
+      .two-col, .asymmetric-col { grid-template-columns: 1fr; }
+    }
+
+    .callout {
+      border-left: 4px solid var(--coral);
+      background: var(--coral-soft);
+      padding: 1rem 1.2rem;
+      border-radius: 0 10px 10px 0;
+      margin: 1.2rem 0;
+      font-size: 0.96rem;
+    }
+    .callout.amber {
+      border-left-color: var(--amber);
+      background: var(--amber-soft);
+    }
+    .callout.teal {
+      border-left-color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .callout.navy {
+      border-left-color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    /* Controls / pills */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .controls-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .btn-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .btn-pill {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 0.45rem 0.85rem;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .btn-pill:hover { color: var(--ink); }
+    .btn-pill.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .chart-box {
+      width: 100%;
+      min-height: 390px;
+    }
+    .chart-caption {
+      font-size: 0.83rem;
+      color: var(--muted);
+      margin-top: 0.65rem;
+      border-top: 1px dashed var(--border);
+      padding-top: 0.55rem;
+    }
+
+    /* Simulator */
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1.25rem;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    .sim-field label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-soft);
+      margin-bottom: 0.45rem;
+    }
+    .sim-field select, .sim-field input[type="range"] {
+      width: 100%;
+    }
+    .sim-field select {
+      padding: 0.5rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: white;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .range-val {
+      display: inline-block;
+      font-weight: 800;
+      color: var(--teal);
+      margin-left: 0.35rem;
+    }
+    .sim-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1.2rem;
+    }
+    .sim-metric {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .sim-metric.highlight {
+      background: var(--teal-soft);
+      border-color: #99f6e4;
+    }
+    .sim-metric .m-lbl { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .sim-metric .m-val { font-size: 1.55rem; font-weight: 800; color: var(--ink); margin-top: 0.2rem; }
+    .sim-metric.highlight .m-val { color: var(--teal); }
+
+    /* Action cards */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+    .action-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .action-card h4 {
+      font-size: 1rem;
+      color: var(--ink);
+      margin-bottom: 0.45rem;
+    }
+    .action-card p {
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+    }
+
+    /* Footer */
+    footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 2.8rem 1.5rem;
+      margin-top: 4rem;
+    }
+    .footer-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 2rem;
+    }
+    @media (max-width: 820px) { .footer-inner { grid-template-columns: 1fr; } }
+    footer h3 { color: #ffffff; font-size: 1rem; margin-bottom: 0.6rem; }
+    footer p, footer li { font-size: 0.86rem; line-height: 1.6; }
+    footer ul { padding-left: 1.1rem; }
+    footer a { color: #60a5fa; text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <span>PEC 3 · Data Storytelling Hotel Bookings</span>
+      </div>
+      <nav class="nav-links" aria-label="Capítulos de la historia">
+        <a href="#acto1">1. El Espejismo</a>
+        <a href="#acto2">2. La Paradoja</a>
+        <a href="#acto3">3. La Fuga Real</a>
+        <a href="#acto4">4. Anatomía del Riesgo</a>
+        <a href="#acto5">5. Estacionalidad</a>
+        <a href="#acto6">6. Simulador y Acción</a>
+      </nav>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressBar"></div></div>
+  </header>
+
+  <!-- HERO / BIG IDEA -->
+  <section class="hero">
+    <span class="eyebrow">M2.859 Visualización de Datos · UOC · Revenue Management</span>
+    <h1>La Paradoja de las Cancelaciones Hoteleras: del espejismo portugués a la fuga real de 10,2 M€ en agencias online</h1>
+    <p class="lead">
+      Un análisis forense de <strong>117.395 reservas válidas</strong> (2015–2017) en dos hoteles de Portugal —un <strong>City Hotel</strong> en Lisboa y un <strong>Resort Hotel</strong> en el Algarve— demuestra que el supuesto «problema del cliente portugués» es en gran parte un artefacto de depósitos no reembolsables duplicados. La verdadera hemorragia de ingresos está en <strong>Online TA</strong>, donde los clientes pagan la misma tarifa que en reserva directa pero cancelan <strong>2,4 veces más</strong>.
+    </p>
+    <div class="meta-strip">
+      <span><strong>Público objetivo:</strong> Dirección de Revenue Management y Operaciones</span>
+      <span><strong>Fuente:</strong> Antonio, de Almeida &amp; Nunes (2019), <em>Data in Brief</em></span>
+      <span><strong>Repositorio y memoria:</strong> <a href="https://github.com/jguillem/pec3-hotel-bookings-storytelling" target="_blank" rel="noopener">github.com/jguillem/pec3-hotel-bookings-storytelling</a></span>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card accent-navy">
+        <div class="kpi-label">Reservas válidas analizadas</div>
+        <div class="kpi-value">117.395</div>
+        <div class="kpi-sub">De 119.390 originales (−1.995 anómalas limpiadas). Tasa global de cancelación: <strong>37,5%</strong>.</div>
+      </div>
+      <div class="kpi-card accent-amber">
+        <div class="kpi-label">Paradoja «Non Refund»</div>
+        <div class="kpi-value">99,4%</div>
+        <div class="kpi-sub">14.493 de 14.586 reservas no reembolsables canceladas (97,2% PRT · 92,9% duplicadas).</div>
+      </div>
+      <div class="kpi-card accent-coral">
+        <div class="kpi-label">Fuga real en Online TA</div>
+        <div class="kpi-value">10,20 M€</div>
+        <div class="kpi-sub"><strong>77,9%</strong> de los 13,10 M€ cancelados sin depósito provienen de agencias online.</div>
+      </div>
+      <div class="kpi-card accent-teal">
+        <div class="kpi-label">Mismo precio, 2,4× riesgo</div>
+        <div class="kpi-value">36,9% vs 15,3%</div>
+        <div class="kpi-sub">Online TA y Direct cobran ~<strong>118 €/noche</strong>, pero el canal directo retiene mucho mejor.</div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+
+    <!-- ACTO 1 & 2: EL ESPEJISMO Y LA PARADOJA -->
+    <section class="chapter" id="acto1">
+      <div class="chapter-header">
+        <span class="act-badge">Actos 1 y 2 · Del sesgo inicial a la evidencia forense</span>
+        <h2>¿De verdad cancelan los clientes portugueses más del doble que los turistas internacionales?</h2>
+        <p class="chapter-intro">
+          Al replicar el análisis exploratorio inicial de <code>hotel_bookings.R</code>, surge una cifra llamativa: los residentes en Portugal (<code>PRT</code>) registran un <strong>58,1% de cancelaciones</strong> frente al <strong>23,8%</strong> del resto de países. Sin embargo, aceptar ese resultado sin contrastar variables confusoras llevaría a decisiones comerciales erróneas.
+        </p>
+      </div>
+
+      <div class="callout amber" id="acto2">
+        <strong>El hallazgo que cambia la historia (La paradoja <code>Non Refund</code>):</strong>
+        Al cruzar cancelaciones con la política de depósito, aparece una anomalía imposible a simple vista: el <strong>99,4% de las reservas con depósito no reembolsable (<code>Non Refund</code>) figuran como canceladas</strong> (14.493 de 14.586). El <strong>97,2%</strong> de esas filas están etiquetadas como <code>PRT</code>, el <strong>97,2%</strong> pertenecen a bloques de <code>Groups</code> y <code>Offline TA/TO</code>, y el <strong>92,9%</strong> son filas exactamente duplicadas (múltiples habitaciones de un mismo cupo en el PMS).
+      </div>
+
+      <div class="card">
+        <div class="controls-bar">
+          <div>
+            <div class="controls-label">Explora cómo se desinfla el espejismo paso a paso</div>
+          </div>
+          <div class="btn-group" id="mirageControls" role="group" aria-label="Filtro de limpieza del espejismo">
+            <button class="btn-pill active" data-stage="0">1. Dataset completo (117.395)</button>
+            <button class="btn-pill" data-stage="1">2. Sin «Non Refund» (102.647)</button>
+            <button class="btn-pill" data-stage="2">3. Sin «Non Refund» ni duplicados (84.438)</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div id="chartMirage" class="chart-box"></div>
+          </div>
+          <div>
+            <div id="chartCountries" class="chart-box"></div>
+          </div>
+        </div>
+        <p class="chart-caption" id="mirageCaption">
+          <strong>Lectura actual (Paso 1):</strong> En el conjunto completo, la brecha Portugal vs. Internacional es de <strong>+34,3 puntos porcentuales</strong> (58,1% vs. 23,8%). Pulsa los pasos 2 y 3 para aislar el artefacto <code>Non Refund</code> y los registros duplicados.
+        </p>
+      </div>
+    </section>
+
+    <!-- ACTO 3: LA FUGA REAL EN ONLINE TA -->
+    <section class="chapter" id="acto3">
+      <div class="chapter-header">
+        <span class="act-badge">Acto 3 · El verdadero foco del negocio</span>
+        <h2>Sin el ruido de «Non Refund», un solo canal explica el 77,9% de los ingresos en riesgo: Online TA</h2>
+        <p class="chapter-intro">
+          Una vez aisladas las reservas <code>Non Refund</code> (donde el hotel retiene contractualmente el depósito o gestiona cupos de grupo), nos centramos en las <strong>102.647 reservas sin depósito (<code>No Deposit</code>)</strong>, donde una cancelación deja la habitación vacía sin penalización. Aquí se acumulan <strong>13,10 M€ de ingresos brutos cancelados</strong>, y <strong>10,20 M€ provienen exclusivamente de <code>Online TA</code></strong>.
+        </p>
+      </div>
+
+      <div class="callout">
+        <strong>El contraste más revelador para Revenue Management:</strong>
+        Tanto <code>Online TA</code> como <code>Direct</code> venden al mismo precio medio (<strong>118,00 €</strong> vs. <strong>117,75 €</strong> por noche), pero <strong><code>Online TA</code> cancela 2,4 veces más</strong> (<strong>36,9%</strong> frente a <strong>15,3%</strong>; &chi;&sup2; = 2.129,8, <em>p</em> &lt; 10<sup>&minus;300</sup>). La facilidad de cancelar sin coste en las OTAs convierte cada reserva en una «opción gratuita» que bloquea inventario.
+      </div>
+
+      <div class="card">
+        <div class="controls-bar">
+          <div class="controls-label">Filtrar análisis por establecimiento</div>
+          <div class="btn-group" id="hotelFilterAct3" role="group" aria-label="Filtro de hotel Acto 3">
+            <button class="btn-pill active" data-hotel="Todos">Todos los hoteles</button>
+            <button class="btn-pill" data-hotel="City Hotel">City Hotel (Lisboa)</button>
+            <button class="btn-pill" data-hotel="Resort Hotel">Resort Hotel (Algarve)</button>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div id="chartRevLost" class="chart-box"></div>
+          </div>
+          <div>
+            <div id="chartBubble" class="chart-box"></div>
+          </div>
+        </div>
+        <p class="chart-caption">
+          Nota: Solo reservas <code>No Deposit</code> (n = 102.647). Ingreso bruto estimado = <code>ADR &times; (noches laborables + noches fin de semana)</code>. El tamaño de cada burbuja es proporcional al volumen de reservas del canal.
+        </p>
+      </div>
+    </section>
+
+    <!-- ACTO 4: MATRIZ DE RIESGO ONLINE TA -->
+    <section class="chapter" id="acto4">
+      <div class="chapter-header">
+        <span class="act-badge">Acto 4 · Señales tempranas observables al reservar</span>
+        <h2>Anatomía del riesgo en Online TA: antelación sin compromiso dispara la cancelación al 74,9%</h2>
+        <p class="chapter-intro">
+          No todas las reservas de <code>Online TA</code> se comportan igual. Dos variables conocidas en el instante exacto en que entra la reserva —la <strong>antelación (<code>lead_time</code>)</strong> y el <strong>número de peticiones especiales (<code>total_of_special_requests</code>)</strong>— separan con enorme precisión a los viajeros comprometidos de los compradores especulativos.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="controls-bar">
+          <div class="btn-group" id="hotelFilterAct4" role="group" aria-label="Filtro de hotel Acto 4">
+            <button class="btn-pill active" data-hotel="Todos">Todos (Online TA)</button>
+            <button class="btn-pill" data-hotel="City Hotel">City Hotel (Lisboa)</button>
+            <button class="btn-pill" data-hotel="Resort Hotel">Resort Hotel (Algarve)</button>
+          </div>
+          <div class="btn-group" id="metricFilterAct4" role="group" aria-label="Métrica del mapa de calor">
+            <button class="btn-pill active" data-metric="rates">Ver tasa de cancelación (%)</button>
+            <button class="btn-pill" data-metric="rev_lost">Ver ingresos cancelados (M€)</button>
+          </div>
+        </div>
+
+        <div id="chartHeatmap" class="chart-box" style="min-height: 430px;"></div>
+        <p class="chart-caption">
+          <strong>Patrón clave:</strong> Con más de 180 días de antelación, una reserva <code>Online TA</code> con <strong>0 peticiones especiales</strong> tiene un <strong>74,9%</strong> de probabilidad de cancelarse (77,4% en el Resort). Si el cliente añade <strong>2 o más peticiones</strong> (cuna, cama extra, piso alto...), el riesgo cae a la mitad (<strong>37,1%</strong>).
+        </p>
+      </div>
+    </section>
+
+    <!-- ACTO 5: ESTACIONALIDAD ASIMÉTRICA -->
+    <section class="chapter" id="acto5">
+      <div class="chapter-header">
+        <span class="act-badge">Acto 5 · Dos hoteles, dos calendarios de riesgo</span>
+        <h2>Lisboa sufre una fuga constante todo el año; el Algarve se juega el 56% del riesgo en julio y agosto</h2>
+        <p class="chapter-intro">
+          Aunque el contraste no paramétrico de <code>hotel_bookings.R</code> muestra una tarifa mediana anual superior en el City Hotel (100,00 € vs. 76,80 €; Mann-Whitney <em>p</em> &lt; 10<sup>&minus;300</sup>), esa foto agregada esconde una <strong>estacionalidad extrema</strong> en el Resort del Algarve, donde el ADR se multiplica por 3,8 entre noviembre (50 €) y agosto (189 €).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="controls-bar">
+          <div class="controls-label">Selecciona la dimensión mensual a comparar</div>
+          <div class="btn-group" id="seasonMetric" role="group" aria-label="Métrica estacional">
+            <button class="btn-pill active" data-smetric="rev">Ingresos cancelados (M€)</button>
+            <button class="btn-pill" data-smetric="adr">Tarifa diaria media — ADR (€)</button>
+            <button class="btn-pill" data-smetric="cancel">Tasa de cancelación (%)</button>
+          </div>
+        </div>
+
+        <div id="chartSeason" class="chart-box"></div>
+        <p class="chart-caption" id="seasonCaption">
+          <strong>Lectura clave:</strong> En el Resort Hotel (Algarve), solo <strong>julio y agosto</strong> suman <strong>3,02 M€</strong> en cancelaciones sin depósito: el <strong>56,0%</strong> de todo el año. Una política de protección uniforme sería ineficiente; el Resort necesita reglas estacionales agresivas en verano, mientras Lisboa requiere gestión continua de primavera a verano.
+        </p>
+      </div>
+    </section>
+
+    <!-- ACTO 6: SIMULADOR INTERACTIVO Y RECOMENDACIONES -->
+    <section class="chapter" id="acto6">
+      <div class="chapter-header">
+        <span class="act-badge">Acto 6 · De la analítica visual a la decisión de negocio</span>
+        <h2>Simulador de protección de ingresos: ¿cuánto podemos salvar actuando sobre el segmento crítico?</h2>
+        <p class="chapter-intro">
+          En lugar de penalizar a todos los clientes —lo que dañaría la conversión—, el equipo de Revenue Management puede aplicar medidas quirúrgicas <strong>solo a reservas <code>Online TA</code> sin peticiones especiales y con alta antelación</strong> (por ejemplo: preautorización parcial 14 días antes, oferta de mejora hacia reserva directa o encuesta de confirmación). Ajusta los parámetros para estimar el impacto bruto potencial:
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="sim-controls">
+          <div class="sim-field">
+            <label for="simHotel">1. Establecimiento objetivo</label>
+            <select id="simHotel">
+              <option value="Todos">Ambos hoteles (Lisboa + Algarve)</option>
+              <option value="City Hotel">City Hotel (Lisboa)</option>
+              <option value="Resort Hotel">Resort Hotel (Algarve)</option>
+            </select>
+          </div>
+          <div class="sim-field">
+            <label for="simLead">2. Umbral de antelación (0 peticiones, Online TA)</label>
+            <select id="simLead">
+              <option value="30">&ge; 30 días de antelación</option>
+              <option value="60">&ge; 60 días de antelación</option>
+              <option value="90" selected>&ge; 90 días de antelación</option>
+              <option value="120">&ge; 120 días de antelación</option>
+              <option value="180">&ge; 180 días de antelación</option>
+            </select>
+          </div>
+          <div class="sim-field">
+            <label for="simReduction">
+              3. Reducción estimada de cancelaciones:
+              <span class="range-val" id="simReductionVal">30%</span>
+            </label>
+            <input type="range" id="simReduction" min="10" max="60" step="5" value="30" />
+          </div>
+        </div>
+
+        <div class="sim-results">
+          <div class="sim-metric">
+            <div class="m-lbl">Reservas objetivo</div>
+            <div class="m-val" id="simTarget">—</div>
+          </div>
+          <div class="sim-metric">
+            <div class="m-lbl">Tasa cancelación actual</div>
+            <div class="m-val" id="simRate">—</div>
+          </div>
+          <div class="sim-metric">
+            <div class="m-lbl">Ingresos brutos en riesgo</div>
+            <div class="m-val" id="simRisk">—</div>
+          </div>
+          <div class="sim-metric highlight">
+            <div class="m-lbl">Ingresos brutos protegidos</div>
+            <div class="m-val" id="simSaved">—</div>
+          </div>
+          <div class="sim-metric highlight">
+            <div class="m-lbl">Noches recuperadas</div>
+            <div class="m-val" id="simNights">—</div>
+          </div>
+        </div>
+
+        <div id="chartSimulator" class="chart-box" style="min-height: 290px;"></div>
+        <p class="chart-caption">
+          *Estimación sobre ingresos brutos cancelados (2015–2017) sin descontar posible reventa posterior (<em>re-booking</em>) ni el ahorro adicional en comisiones OTA (15%–20%) si parte de la demanda migra al canal <code>Direct</code>.
+        </p>
+      </div>
+
+      <div class="action-grid">
+        <div class="action-card">
+          <h4>1. Depósito escalonado en Online TA (&ge;60–90 días, 0 peticiones)</h4>
+          <p>Activar preautorización de la primera noche o confirmación activa 21 días antes de la llegada únicamente en el cuadrante rojo (cancelación &gt;60%), protegiendo la conversión del resto de reservas.</p>
+        </div>
+        <div class="action-card">
+          <h4>2. Captura temprana de compromiso (Pre-stay engagement)</h4>
+          <p>Invitar al huésped tras reservar a personalizar su estancia (tipo de almohada, planta, horario de llegada). Fomentar al menos 1–2 peticiones reduce históricamente el riesgo a la mitad.</p>
+        </div>
+        <div class="action-card">
+          <h4>3. Estrategia diferenciada Lisboa vs. Algarve</h4>
+          <p>Aplicar restricciones más estrictas en julio–agosto en el Resort (donde el ADR alcanza 189 € y se pierde el 56% del año) y programas de fidelización hacia <code>Direct</code> todo el año en el City Hotel.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <h3>Metodología, rigor y limitaciones del análisis</h3>
+        <ul>
+          <li><strong>Limpieza reproducible:</strong> Replica los filtros de <code>hotel_bookings.R</code> (119.390 &rarr; 117.395 filas; eliminando <code>adults/children/babies &ge; 5</code>, <code>ADR &le; 0</code> o <code>&ge; 1000</code>, estancias de 0 noches o 0 huéspedes y normalizando códigos ISO3).</li>
+          <li><strong>Limitación 1 (Re-booking):</strong> El conjunto de datos no indica cuántas habitaciones canceladas se revendieron después; por ello hablamos rigurosamente de <em>ingresos brutos en riesgo</em> y no de pérdida neta contable.</li>
+          <li><strong>Limitación 2 (Comisiones OTA y alcance):</strong> No figuran comisiones de intermediación ni márgenes, y los datos cubren dos hoteles concretos de Portugal (2015–2017), por lo que la extrapolación requiere validación local.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Créditos y recursos del proyecto</h3>
+        <p>
+          <strong>Asignatura:</strong> M2.859 — Visualización de datos (PEC 3, UOC)<br />
+          <strong>Stack técnico:</strong> Python (pandas, scipy, matplotlib) para analítica visual reproducible + HTML5/CSS3/Plotly.js para storytelling interactivo.<br />
+          <strong>Referencia de datos:</strong> Antonio, N., de Almeida, A., &amp; Nunes, L. (2019). <em>Hotel booking demand datasets</em>. Data in Brief, 22, 41–49.<br />
+          <strong>Repositorio GitHub y memoria:</strong><br />
+          <a href="https://github.com/jguillem/pec3-hotel-bookings-storytelling" target="_blank" rel="noopener">https://github.com/jguillem/pec3-hotel-bookings-storytelling</a>
+        </p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // DATOS VERIFICADOS EXTRAÍDOS DIRECTAMENTE DE hotel_bookings.csv (story_data.json)
+    // =========================================================================
+    const DATA = {
+      mirage: {
+        stages: [
+          {
+            label: "1. Dataset completo (n = 117.395)",
+            prt: 58.1, intl: 23.8,
+            caption: "<strong>Lectura actual (Paso 1):</strong> En el conjunto completo, la brecha Portugal vs. Internacional es de <strong>+34,3 pp</strong> (58,1% vs. 23,8%). Parece un problema puramente geográfico.",
+            countriesMode: "all"
+          },
+          {
+            label: "2. Sin 'Non Refund' (n = 102.647)",
+            prt: 40.1, intl: 23.4,
+            caption: "<strong>Lectura actual (Paso 2):</strong> Al retirar las 14.586 filas <code>Non Refund</code> (99,4% canceladas y 97,2% PRT), la tasa de Portugal cae <strong>18 puntos de golpe</strong> (de 58,1% a 40,1%), mientras los países internacionales apenas cambian.",
+            countriesMode: "nd"
+          },
+          {
+            label: "3. Sin 'Non Refund' ni duplicados (n = 84.438)",
+            prt: 34.6, intl: 24.0,
+            caption: "<strong>Lectura actual (Paso 3):</strong> Al eliminar además las filas exactamente duplicadas (bloques de grupo en el PMS), Portugal baja al <strong>34,6%</strong> —solo 10,6 pp sobre la media internacional y por debajo de Italia (35,5%) o Brasil (37,5%).",
+            countriesMode: "nd"
+          }
+        ]
+      },
+      topCountries: [
+        { code: "PRT", name: "Portugal", cancel_all: 58.1, cancel_nd: 40.1, n_all: 47024, n_nd: 32801 },
+        { code: "BRA", name: "Brasil", cancel_all: 37.5, cancel_nd: 37.5, n_all: 2210, n_nd: 2208 },
+        { code: "ITA", name: "Italia", cancel_all: 35.5, cancel_nd: 35.5, n_all: 3749, n_nd: 3748 },
+        { code: "CHN", name: "China", cancel_all: 31.5, cancel_nd: 31.1, n_all: 2272, n_nd: 2257 },
+        { code: "ESP", name: "España", cancel_all: 25.6, cancel_nd: 24.4, n_all: 8488, n_nd: 8351 },
+        { code: "IRL", name: "Irlanda", cancel_all: 24.7, cancel_nd: 24.7, n_all: 3369, n_nd: 3363 },
+        { code: "GBR", name: "Reino Unido", cancel_all: 20.3, cancel_nd: 19.6, n_all: 12051, n_nd: 11839 },
+        { code: "BEL", name: "Bélgica", cancel_all: 20.2, cancel_nd: 19.8, n_all: 2334, n_nd: 2313 },
+        { code: "FRA", name: "Francia", cancel_all: 18.7, cancel_nd: 18.6, n_all: 10359, n_nd: 10347 },
+        { code: "DEU", name: "Alemania", cancel_all: 16.8, cancel_nd: 16.9, n_all: 7246, n_nd: 7200 }
+      ],
+      hotelSegments: {
+        "Todos": [
+          { segment: "Online TA", n: 56014, cancel_rate: 36.9, adr: 118.00, rev_lost: 10200797 },
+          { segment: "Offline TA/TO", n: 18874, cancel_rate: 17.3, adr: 85.55, rev_lost: 1120334 },
+          { segment: "Direct", n: 12336, cancel_rate: 15.3, adr: 117.75, rev_lost: 988626 },
+          { segment: "Groups", n: 10255, cancel_rate: 28.8, adr: 77.15, rev_lost: 642856 },
+          { segment: "Corporate", n: 4872, cancel_rate: 13.8, adr: 69.18, rev_lost: 131529 }
+        ],
+        "City Hotel": [
+          { segment: "Online TA", n: 38515, cancel_rate: 37.5, adr: 119.49, rev_lost: 6206774 },
+          { segment: "Offline TA/TO", n: 11652, cancel_rate: 19.7, adr: 91.50, rev_lost: 591779 },
+          { segment: "Direct", n: 5959, cancel_rate: 17.3, adr: 121.78, rev_lost: 461037 },
+          { segment: "Groups", n: 6169, cancel_rate: 31.7, adr: 83.03, rev_lost: 376146 },
+          { segment: "Corporate", n: 2640, cancel_rate: 13.0, adr: 83.23, rev_lost: 55609 }
+        ],
+        "Resort Hotel": [
+          { segment: "Online TA", n: 17499, cancel_rate: 35.5, adr: 114.72, rev_lost: 3994023 },
+          { segment: "Offline TA/TO", n: 7222, cancel_rate: 13.5, adr: 75.94, rev_lost: 528555 },
+          { segment: "Direct", n: 6377, cancel_rate: 13.4, adr: 113.98, rev_lost: 527589 },
+          { segment: "Groups", n: 4086, cancel_rate: 24.4, adr: 68.26, rev_lost: 266710 },
+          { segment: "Corporate", n: 2232, cancel_rate: 14.8, adr: 52.56, rev_lost: 75920 }
+        ]
+      },
+      otaHeatmaps: {
+        "Todos": {
+          lead: ["0–7 días", "8–30 días", "31–90 días", "91–180 días", ">180 días"],
+          req: ["0 peticiones", "1 petición", "2+ peticiones"],
+          rates: [[14.5, 6.2, 5.8], [51.4, 24.3, 18.7], [61.0, 29.3, 24.3], [64.7, 33.6, 27.8], [74.9, 46.3, 37.1]],
+          counts: [[3139, 3503, 1475], [3633, 4825, 2388], [5978, 6828, 3579], [5219, 5012, 2966], [2558, 2806, 2105]],
+          rev_lost: [[0.15, 0.07, 0.03], [0.83, 0.49, 0.18], [1.66, 0.92, 0.38], [1.87, 0.89, 0.42], [1.10, 0.73, 0.48]]
+        },
+        "City Hotel": {
+          lead: ["0–7 días", "8–30 días", "31–90 días", "91–180 días", ">180 días"],
+          req: ["0 peticiones", "1 petición", "2+ peticiones"],
+          rates: [[17.6, 7.7, 6.6], [54.5, 26.0, 19.0], [62.2, 28.8, 21.4], [62.9, 30.6, 25.5], [73.8, 42.4, 34.1]],
+          counts: [[2001, 1939, 911], [2691, 3290, 1663], [4388, 4890, 2465], [3938, 3465, 2004], [1796, 1800, 1274]],
+          rev_lost: [[0.13, 0.06, 0.02], [0.64, 0.34, 0.12], [1.11, 0.61, 0.21], [1.16, 0.47, 0.22], [0.57, 0.34, 0.21]]
+        },
+        "Resort Hotel": {
+          lead: ["0–7 días", "8–30 días", "31–90 días", "91–180 días", ">180 días"],
+          req: ["0 peticiones", "1 petición", "2+ peticiones"],
+          rates: [[9.0, 4.3, 4.6], [42.7, 20.7, 18.1], [57.6, 30.6, 30.8], [70.4, 40.1, 32.5], [77.4, 53.3, 41.8]],
+          counts: [[1138, 1564, 564], [942, 1535, 725], [1590, 1938, 1114], [1281, 1547, 962], [762, 1006, 831]],
+          rev_lost: [[0.02, 0.02, 0.01], [0.19, 0.15, 0.05], [0.56, 0.32, 0.17], [0.71, 0.42, 0.20], [0.53, 0.39, 0.28]]
+        }
+      },
+      monthly: {
+        months: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+        city_rev: [0.345, 0.408, 0.527, 0.831, 0.866, 0.732, 1.007, 1.187, 0.523, 0.549, 0.307, 0.426],
+        resort_rev: [0.067, 0.118, 0.197, 0.309, 0.354, 0.572, 1.319, 1.702, 0.326, 0.206, 0.079, 0.144],
+        city_adr: [85.8, 88.6, 94.6, 116.3, 126.1, 122.7, 115.3, 121.2, 114.8, 106.1, 90.5, 94.1],
+        resort_adr: [50.7, 55.9, 58.3, 79.9, 80.9, 112.7, 157.5, 188.6, 98.6, 64.3, 49.8, 71.6],
+        city_cancel: [28.9, 29.8, 27.2, 33.9, 31.8, 29.7, 36.1, 33.9, 26.0, 28.4, 26.5, 32.9],
+        resort_cancel: [13.9, 20.5, 19.1, 24.4, 27.1, 31.1, 31.3, 33.5, 24.4, 21.8, 17.5, 21.5]
+      },
+      simulator: {
+        "Todos": {
+          "30": { target: 13896, rate: 64.9, nights: 36664, rev: 4662690 },
+          "60": { target: 10441, rate: 66.4, nights: 29399, rev: 3749304 },
+          "90": { target: 7855, rate: 67.8, nights: 23501, rev: 2988116 },
+          "120": { target: 5799, rate: 70.0, nights: 18374, rev: 2304998 },
+          "180": { target: 2608, rate: 74.9, nights: 9358, rev: 1115671 }
+        },
+        "City Hotel": {
+          "30": { target: 10226, rate: 64.4, nights: 23733, rev: 2863010 },
+          "60": { target: 7699, rate: 65.3, nights: 18596, rev: 2240424 },
+          "90": { target: 5797, rate: 66.1, nights: 14579, rev: 1745172 },
+          "120": { target: 4243, rate: 68.2, nights: 11188, rev: 1315445 },
+          "180": { target: 1838, rate: 73.8, nights: 5314, rev: 581197 }
+        },
+        "Resort Hotel": {
+          "30": { target: 3670, rate: 66.1, nights: 12931, rev: 1799680 },
+          "60": { target: 2742, rate: 69.6, nights: 10803, rev: 1508880 },
+          "90": { target: 2058, rate: 72.8, nights: 8922, rev: 1242944 },
+          "120": { target: 1556, rate: 74.9, nights: 7186, rev: 989553 },
+          "180": { target: 770, rate: 77.5, nights: 4044, rev: 534475 }
+        }
+      }
+    };
+
+    const FONT = { family: "Inter, Segoe UI, sans-serif", color: "#0f172a" };
+    const CONFIG = { displayModeBar: false, responsive: true };
+
+    // -------------------------------------------------------------------------
+    // ACTO 1-2: MIRAGE STEPPER + TOP 10 COUNTRIES
+    // -------------------------------------------------------------------------
+    function renderMirage(stageIdx) {
+      const st = DATA.mirage.stages[stageIdx];
+      document.getElementById("mirageCaption").innerHTML = st.caption;
+
+      const trace1 = {
+        x: ["Portugal (PRT)", "Internacional"],
+        y: [st.prt, st.intl],
+        type: "bar",
+        marker: { color: ["#dc2626", "#64748b"], line: { width: 0 } },
+        text: [st.prt.toFixed(1) + "%", st.intl.toFixed(1) + "%"],
+        textposition: "outside",
+        textfont: { size: 14, color: "#0f172a", weight: "bold" },
+        hovertemplate: "<b>%{x}</b><br>Tasa de cancelación: %{y:.1f}%<extra></extra>",
+        width: 0.48
+      };
+      const layout1 = {
+        title: { text: "<b>Portugal vs. Internacional</b><br><sup>" + st.label + "</sup>", font: { size: 15 }, x: 0.02 },
+        font: FONT,
+        margin: { t: 62, r: 20, b: 45, l: 48 },
+        yaxis: { range: [0, 70], ticksuffix: "%", gridcolor: "#e2e8f0" },
+        xaxis: { tickfont: { size: 12 } },
+        paper_bgcolor: "white", plot_bgcolor: "white",
+        annotations: [{
+          x: 0.5, y: 63, xref: "paper", yref: "y",
+          text: "Brecha: <b>+" + (st.prt - st.intl).toFixed(1) + " pp</b>",
+          showarrow: false,
+          bgcolor: stageIdx === 0 ? "#fef2f2" : "#f0fdfa",
+          bordercolor: stageIdx === 0 ? "#dc2626" : "#0f766e",
+          borderpad: 6,
+          font: { size: 12, color: stageIdx === 0 ? "#dc2626" : "#0f766e" }
+        }]
+      };
+      Plotly.react("chartMirage", [trace1], layout1, CONFIG);
+
+      // Top 10 countries
+      const useNd = st.countriesMode === "nd";
+      const sorted = [...DATA.topCountries].sort((a, b) => (useNd ? a.cancel_nd - b.cancel_nd : a.cancel_all - b.cancel_all));
+      const vals = sorted.map(c => useNd ? c.cancel_nd : c.cancel_all);
+      const colors = sorted.map(c => c.code === "PRT" ? "#dc2626" : "#94a3b8");
+      const trace2 = {
+        y: sorted.map(c => c.name),
+        x: vals,
+        type: "bar",
+        orientation: "h",
+        marker: { color: colors },
+        text: vals.map(v => v.toFixed(1) + "%"),
+        textposition: "outside",
+        hovertemplate: "<b>%{y}</b><br>Cancelación: %{x:.1f}%<extra></extra>"
+      };
+      const layout2 = {
+        title: { text: "<b>Top 10 mercados emisores</b><br><sup>" + (useNd ? "Solo reservas No Deposit" : "Incluye Non Refund") + "</sup>", font: { size: 15 }, x: 0.02 },
+        font: FONT,
+        margin: { t: 62, r: 46, b: 42, l: 96 },
+        xaxis: { range: [0, 68], ticksuffix: "%", gridcolor: "#e2e8f0" },
+        paper_bgcolor: "white", plot_bgcolor: "white"
+      };
+      Plotly.react("chartCountries", [trace2], layout2, CONFIG);
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTO 3: FUGA REAL POR CANAL + BURBUJAS ADR vs CANCELACIÓN
+    // -------------------------------------------------------------------------
+    function renderAct3(hotelKey) {
+      const rows = DATA.hotelSegments[hotelKey];
+      const totalLost = rows.reduce((s, r) => s + r.rev_lost, 0);
+      const revSorted = [...rows].reverse();
+
+      const traceBar = {
+        y: revSorted.map(r => r.segment),
+        x: revSorted.map(r => r.rev_lost / 1e6),
+        type: "bar",
+        orientation: "h",
+        marker: {
+          color: revSorted.map(r => r.segment === "Online TA" ? "#dc2626" : (r.segment === "Direct" ? "#0f766e" : "#cbd5e1"))
+        },
+        text: revSorted.map(r => (r.rev_lost / 1e6).toFixed(2) + " M€ (" + (r.rev_lost / totalLost * 100).toFixed(0) + "%)"),
+        textposition: "outside",
+        hovertemplate: "<b>%{y}</b><br>Ingresos cancelados: %{x:.2f} M€<extra></extra>"
+      };
+      const maxX = Math.max(...rows.map(r => r.rev_lost / 1e6)) * 1.38;
+      Plotly.react("chartRevLost", [traceBar], {
+        title: { text: "<b>Ingresos brutos cancelados (No Deposit)</b><br><sup>" + hotelKey + "</sup>", font: { size: 15 }, x: 0.02 },
+        font: FONT,
+        margin: { t: 62, r: 24, b: 44, l: 105 },
+        xaxis: { range: [0, maxX], title: "Millones €", gridcolor: "#e2e8f0" },
+        paper_bgcolor: "white", plot_bgcolor: "white"
+      }, CONFIG);
+
+      // Bubble chart ADR vs Cancel rate
+      const traceBub = {
+        x: rows.map(r => r.adr),
+        y: rows.map(r => r.cancel_rate),
+        text: rows.map(r => r.segment),
+        mode: "markers+text",
+        textposition: rows.map(r => r.segment === "Direct" ? "bottom center" : "top center"),
+        textfont: { size: 11, color: "#0f172a" },
+        marker: {
+          size: rows.map(r => Math.max(18, Math.sqrt(r.n) * 0.24)),
+          color: rows.map(r => r.segment === "Online TA" ? "#dc2626" : (r.segment === "Direct" ? "#0f766e" : "#64748b")),
+          opacity: 0.85,
+          line: { color: "white", width: 2 }
+        },
+        customdata: rows.map(r => [r.n.toLocaleString("es-ES"), (r.rev_lost / 1e6).toFixed(2)]),
+        hovertemplate: "<b>%{text}</b><br>ADR medio: %{x:.2f} €<br>Cancelación: %{y:.1f}%<br>Reservas: %{customdata[0]}<br>Ingresos en riesgo: %{customdata[1]} M€<extra></extra>"
+      };
+      Plotly.react("chartBubble", [traceBub], {
+        title: { text: "<b>Tarifa media (ADR) vs. Tasa de cancelación</b><br><sup>Tamaño = volumen de reservas</sup>", font: { size: 15 }, x: 0.02 },
+        font: FONT,
+        margin: { t: 62, r: 24, b: 48, l: 56 },
+        xaxis: { title: "ADR medio (€)", range: [42, 138], gridcolor: "#e2e8f0" },
+        yaxis: { title: "Tasa de cancelación (%)", range: [4, 48], ticksuffix: "%", gridcolor: "#e2e8f0" },
+        paper_bgcolor: "white", plot_bgcolor: "white"
+      }, CONFIG);
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTO 4: HEATMAP ONLINE TA (LEAD TIME x PETICIONES ESPECIALES)
+    // -------------------------------------------------------------------------
+    let act4Hotel = "Todos";
+    let act4Metric = "rates";
+    function renderHeatmap() {
+      const hm = DATA.otaHeatmaps[act4Hotel];
+      const z = act4Metric === "rates" ? hm.rates : hm.rev_lost;
+      const isRates = act4Metric === "rates";
+      const annotations = [];
+      for (let i = 0; i < hm.lead.length; i++) {
+        for (let j = 0; j < hm.req.length; j++) {
+          const val = z[i][j];
+          const nVal = hm.counts[i][j].toLocaleString("es-ES");
+          const label = isRates
+            ? `<b>${val.toFixed(1)}%</b><br><span style="font-size:11px">n=${nVal}</span>`
+            : `<b>${val.toFixed(2)} M€</b><br><span style="font-size:11px">${hm.rates[i][j].toFixed(1)}% cancel.</span>`;
+          const dark = isRates ? val > 50 : val > 1.0;
+          annotations.push({
+            x: hm.req[j], y: hm.lead[i],
+            text: label, showarrow: false,
+            font: { color: dark ? "#ffffff" : "#0f172a", size: 13 }
+          });
+        }
+      }
+      const trace = {
+        x: hm.req, y: hm.lead, z: z,
+        type: "heatmap",
+        colorscale: [
+          [0.00, "#ffffcc"],
+          [0.20, "#ffeda0"],
+          [0.40, "#feb24c"],
+          [0.60, "#fc4e2a"],
+          [0.80, "#bd0026"],
+          [1.00, "#800026"]
+        ],
+        zmin: 0,
+        zmax: isRates ? 80 : 2.0,
+        colorbar: { title: isRates ? "Cancelación %" : "Millones €", ticksuffix: isRates ? "%" : " M€" },
+        hovertemplate: "<b>%{y} · %{x}</b><br>" + (isRates ? "Cancelación: %{z:.1f}%" : "Ingresos perdidos: %{z:.2f} M€") + "<extra></extra>"
+      };
+      Plotly.react("chartHeatmap", [trace], {
+        title: {
+          text: `<b>Matriz de riesgo Online TA (${act4Hotel})</b><br><sup>${isRates ? "Tasa de cancelación (%) por antelación y compromiso" : "Ingresos brutos cancelados (M€) por celda"}</sup>`,
+          font: { size: 15 }, x: 0.02
+        },
+        font: FONT,
+        margin: { t: 65, r: 20, b: 50, l: 98 },
+        xaxis: { title: "Peticiones especiales registradas al reservar" },
+        yaxis: { title: "Antelación (lead time)", autorange: "reversed" },
+        annotations: annotations,
+        paper_bgcolor: "white", plot_bgcolor: "white"
+      }, CONFIG);
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTO 5: ESTACIONALIDAD LISBOA vs ALGARVE
+    // -------------------------------------------------------------------------
+    function renderSeason(metric) {
+      const m = DATA.monthly;
+      const map = {
+        rev: {
+          city: m.city_rev, resort: m.resort_rev,
+          title: "<b>Fuga mensual de ingresos sin depósito (Millones €)</b>",
+          yTitle: "Ingresos cancelados (M€)", suffix: " M€",
+          cap: "<strong>Lectura clave:</strong> En el Resort Hotel (Algarve), solo <strong>julio y agosto</strong> suman <strong>3,02 M€</strong> en cancelaciones sin depósito: el <strong>56,0%</strong> de todo el año."
+        },
+        adr: {
+          city: m.city_adr, resort: m.resort_adr,
+          title: "<b>Tarifa diaria media mensual — ADR (€)</b>",
+          yTitle: "ADR medio (€)", suffix: " €",
+          cap: "<strong>Lectura clave:</strong> Aunque el City Hotel es más caro en la mediana anual, el Resort del Algarve multiplica su precio por 3,8 en verano (hasta <strong>188,6 €/noche en agosto</strong>)."
+        },
+        cancel: {
+          city: m.city_cancel, resort: m.resort_cancel,
+          title: "<b>Tasa mensual de cancelación (No Deposit, %)</b>",
+          yTitle: "Tasa de cancelación (%)", suffix: "%",
+          cap: "<strong>Lectura clave:</strong> El City Hotel mantiene tasas elevadas todo el año (26%–36%), mientras que en el Resort la cancelación duplica su intensidad en temporada alta (del 13,9% en enero al 33,5% en agosto)."
+        }
+      }[metric];
+
+      document.getElementById("seasonCaption").innerHTML = map.cap;
+
+      const tCity = {
+        x: m.months, y: map.city, name: "City Hotel (Lisboa)",
+        type: "scatter", mode: "lines+markers",
+        line: { color: "#1d4ed8", width: 3 }, marker: { size: 7 },
+        hovertemplate: "<b>City Hotel · %{x}</b><br>%{y}" + map.suffix + "<extra></extra>"
+      };
+      const tResort = {
+        x: m.months, y: map.resort, name: "Resort Hotel (Algarve)",
+        type: "scatter", mode: "lines+markers",
+        line: { color: "#0f766e", width: 3 }, marker: { size: 7, symbol: "square" },
+        hovertemplate: "<b>Resort Hotel · %{x}</b><br>%{y}" + map.suffix + "<extra></extra>"
+      };
+      Plotly.react("chartSeason", [tCity, tResort], {
+        title: { text: map.title, font: { size: 15 }, x: 0.02 },
+        font: FONT,
+        margin: { t: 55, r: 24, b: 44, l: 60 },
+        yaxis: { title: map.yTitle, gridcolor: "#e2e8f0" },
+        legend: { orientation: "h", y: 1.12, x: 0.55 },
+        shapes: [{
+          type: "rect", xref: "x", yref: "paper",
+          x0: "Jun", x1: "Sep", y0: 0, y1: 1,
+          fillcolor: "#fef3c7", opacity: 0.45, line: { width: 0 }, layer: "below"
+        }],
+        annotations: [{
+          x: "Jul", y: 0.96, xref: "x", yref: "paper",
+          text: "Pico estival (Jul–Ago)", showarrow: false,
+          font: { size: 11, color: "#92400e", weight: "bold" }
+        }],
+        paper_bgcolor: "white", plot_bgcolor: "white"
+      }, CONFIG);
+    }
+
+    // -------------------------------------------------------------------------
+    // ACTO 6: SIMULADOR INTERACTIVO DE PROTECCIÓN DE INGRESOS
+    // -------------------------------------------------------------------------
+    function renderSimulator() {
+      const hotel = document.getElementById("simHotel").value;
+      const lead = document.getElementById("simLead").value;
+      const redPct = parseInt(document.getElementById("simReduction").value, 10);
+      document.getElementById("simReductionVal").textContent = redPct + "%";
+
+      const d = DATA.simulator[hotel][lead];
+      const savedRev = d.rev * (redPct / 100);
+      const remainingRev = d.rev - savedRev;
+      const savedNights = Math.round(d.nights * (redPct / 100));
+
+      document.getElementById("simTarget").textContent = d.target.toLocaleString("es-ES");
+      document.getElementById("simRate").textContent = d.rate.toFixed(1) + "%";
+      document.getElementById("simRisk").textContent = (d.rev / 1e6).toFixed(2) + " M€";
+      document.getElementById("simSaved").textContent = "+" + (savedRev / 1e6).toFixed(2) + " M€";
+      document.getElementById("simNights").textContent = savedNights.toLocaleString("es-ES");
+
+      const trace = {
+        y: ["Situación actual<br>(sin intervención)", "Con política dirigida<br>(−" + redPct + "% cancelaciones)"],
+        x: [d.rev / 1e6, remainingRev / 1e6],
+        name: "Ingresos cancelados",
+        type: "bar",
+        orientation: "h",
+        marker: { color: ["#dc2626", "#f87171"] },
+        text: [(d.rev / 1e6).toFixed(2) + " M€", (remainingRev / 1e6).toFixed(2) + " M€"],
+        textposition: "inside",
+        insidetextfont: { color: "white", size: 13, weight: "bold" }
+      };
+      const traceSaved = {
+        y: ["Situación actual<br>(sin intervención)", "Con política dirigida<br>(−" + redPct + "% cancelaciones)"],
+        x: [0, savedRev / 1e6],
+        name: "Ingresos protegidos",
+        type: "bar",
+        orientation: "h",
+        marker: { color: "#0f766e" },
+        text: ["", "+" + (savedRev / 1e6).toFixed(2) + " M€ protegidos"],
+        textposition: "outside",
+        textfont: { color: "#0f766e", size: 13, weight: "bold" }
+      };
+      Plotly.react("chartSimulator", [trace, traceSaved], {
+        barmode: "stack",
+        font: FONT,
+        margin: { t: 25, r: 155, b: 42, l: 155 },
+        xaxis: { title: "Millones € (2015–2017)", range: [0, (d.rev / 1e6) * 1.25], gridcolor: "#e2e8f0" },
+        legend: { orientation: "h", y: 1.15, x: 0 },
+        paper_bgcolor: "white", plot_bgcolor: "white"
+      }, CONFIG);
+    }
+
+    // -------------------------------------------------------------------------
+    // EVENT LISTENERS & READING PROGRESS
+    // -------------------------------------------------------------------------
+    function wireButtons(containerId, callback) {
+      const container = document.getElementById(containerId);
+      container.querySelectorAll(".btn-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          container.querySelectorAll(".btn-pill").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          callback(btn);
+        });
+      });
+    }
+
+    wireButtons("mirageControls", btn => renderMirage(parseInt(btn.dataset.stage, 10)));
+    wireButtons("hotelFilterAct3", btn => renderAct3(btn.dataset.hotel));
+    wireButtons("hotelFilterAct4", btn => { act4Hotel = btn.dataset.hotel; renderHeatmap(); });
+    wireButtons("metricFilterAct4", btn => { act4Metric = btn.dataset.metric; renderHeatmap(); });
+    wireButtons("seasonMetric", btn => renderSeason(btn.dataset.smetric));
+
+    ["simHotel", "simLead", "simReduction"].forEach(id => {
+      document.getElementById(id).addEventListener("input", renderSimulator);
+      document.getElementById(id).addEventListener("change", renderSimulator);
+    });
+
+    // Reading progress bar
+    window.addEventListener("scroll", () => {
+      const doc = document.documentElement;
+      const pct = (doc.scrollTop / (doc.scrollHeight - doc.clientHeight)) * 100;
+      document.getElementById("progressBar").style.width = Math.min(100, Math.max(0, pct)) + "%";
+    });
+
+    // Initial render
+    renderMirage(0);
+    renderAct3("Todos");
+    renderHeatmap();
+    renderSeason("rev");
+    renderSimulator();
+  </script>
+</body>
+</html>
